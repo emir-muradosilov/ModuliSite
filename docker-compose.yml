@@ -40,6 +40,13 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 5432
+      
+    deploy:
+      resources:
+        limits:
+          memory: 350M
+        reservations:
+          memory: 200M
 
 volumes:
   postgres_data_2:

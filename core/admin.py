@@ -97,7 +97,16 @@ class SiteSettingsAdmin(admin.ModelAdmin):
             'homepage_title_block_2', 'homepage_text_block_2', 'img_homepage_block_2','img_homepage_alt_block_2',
             'content_title_block_3', 'homepage_text_block_3', 'img_homepage_block_3','img_homepage_alt_block_3',
             ) }),
+        ('YML-фид для Яндекс Маркета', {
+            'fields': ('file', 'is_active', 'uploaded_at'),
+            'description': 'Загрузите .yml файл — он станет доступен по '
+                           '/modulnie-zdaniya.yml. Старый файл будет удалён.',
+        }),
+
     )
+    inlines = [ProductInline]
+
+    readonly_fields = ('uploaded_at',)
     inlines = [ProductInline]
 
 

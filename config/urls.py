@@ -31,7 +31,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 from django.views.generic import TemplateView
-
+from core.views import yandex_feed
 
 sitemaps = {
     'static': StaticSitemap,
@@ -57,6 +57,8 @@ urlpatterns = [
     path('robots.txt', robots_txt, name='robots_txt'),
     
     path("favicon.ico", favicon_view, name="favicon"),
+
+    path("modulnie-zdaniya.yml", yandex_feed, name="yandex-feed"),
 
 
 ]

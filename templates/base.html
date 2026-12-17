@@ -158,7 +158,7 @@
 
 <a href="mailto:{{ contacts.email }}"
                class="text-light text-decoration-none">
-                email: {{ contacts.email }}
+                email: {{ contacts.email|default:'zdaniabytovki@yandex.ru' }}
             </a> | 
 <a href="tel:{% firstof contacts.phone city.phone site_settings.default_phone %}"
    class="text-light text-decoration-none"

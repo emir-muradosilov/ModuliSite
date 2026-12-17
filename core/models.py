@@ -1,5 +1,14 @@
 from django.db import models
 from django.urls import reverse
+import os
+from django.utils import timezone
+from django.core.validators import FileExtensionValidator
+
+
+def yandex_feed_upload_path(instance, filename):
+    """Фиксированное имя — файл всегда лежит в media/feeds/modulnie-zdaniya.yml"""
+    ext = os.path.splitext(filename)[1].lower() or ".yml"
+    return f"feeds/modulnie-zdaniya{ext}"
 
 
 
@@ -10,6 +19,25 @@ class SiteSettings(models.Model):
     default_email = models.CharField( max_length=30, blank=True, verbose_name='email на сайте')
     logo = models.ImageField( upload_to='site/', blank=True, null=True, verbose_name='Логотип')
     favicon = models.ImageField( upload_to='site/', blank=True, null=True, verbose_name='favicon')
+
+
+    file = models.FileField(
+        upload_to=yandex_feed_upload_path,
+        blank=True,
+        null=True,
+        validators=[FileExtensionValidator(allowed_extensions=["yml", "yaml"])],
+        verbose_name="YML-фид для Яндекс Маркета",
+    )
+    is_active = models.BooleanField(
+        default=True,
+        verbose_name="Фид активен",
+        help_text="Снимите галочку, чтобы временно отключить отдачу файла по URL",
+    )
+    uploaded_at = models.DateTimeField(
+        null=True, blank=True, verbose_name="Фид загружен",
+    )
+
+
 
     homepage_title = models.CharField( max_length=255, blank=True, verbose_name='Tittle главной страницы' )
     homepage_description = models.TextField( blank=True, verbose_name='Description главной страницы')
@@ -53,6 +81,27 @@ class SiteSettings(models.Model):
     
     def save(self, *args, **kwargs):
         self.pk = 1
+
+        old = SiteSettings.objects.filter(pk=1).first()
+        file_changed = old is not None and old.file != self.file
+
+        if file_changed:
+            # удаляем физический старый файл, чтобы не копился мусор в media/
+            if old.file:
+                old.file.delete(save=False)
+            self.uploaded_at = timezone.now()
+        elif old is None and self.file:
+            # первая загрузка
+            self.uploaded_at = timezone.now()
+        elif old is not None and not self.file and old.file:
+            # пользователь очистил поле — удаляем старый файл и сбрасываем дату
+            old.file.delete(save=False)
+            self.uploaded_at = None
+        elif old is not None:
+            # файл не менялся — сохраняем прежнюю дату
+            self.uploaded_at = old.uploaded_at
+
+
         super().save(*args, **kwargs)
 
 
